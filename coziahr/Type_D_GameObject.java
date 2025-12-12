@@ -6,11 +6,15 @@ import java.util.LinkedList;
 import javax.swing.Icon;
 import javax.swing.ImageIcon;
 
-public class Type_D_GameObject extends GameObject implements KeyListener {
+public class Type_D_GameObject extends GameObject implements KeyListener,GameObjectInt {
+	
+	
 
   public Type_D_GameObject(int x, int y) {
     super(x, y);
+  
     setDirection(Direction.NONE);
+    setDefaultDirection(getDirection());
     
     imageList = new LinkedList<Icon>();
     imageList.add(new ImageIcon("src/coziahr/images/Type_D_Up.png"));
@@ -30,34 +34,36 @@ public class Type_D_GameObject extends GameObject implements KeyListener {
     
     //MOVE BLUE GAME OBJECT
     switch (getDirection()) {
-      case Direction.UP:
-        setY(getY() - getVelocity());
-        if (getY() < 0) {
-          setY(0);
-        }
-        break;
-      case Direction.DOWN:
-        setY(getY() + getVelocity());
-        if (getY() + iconHeight > canvasHeight) {
-          setY((int)(canvasHeight - iconHeight));
-        }
-        break;
-      case Direction.LEFT:
-        setX(getX() + getVelocity());
-        if (getX() + iconWidth > canvasWidth) {
-          setX((int)(canvasWidth - iconWidth));
-        }
-        break;
-      case Direction.RIGHT:
-        setX(getX() - getVelocity());
-        if (getX() < 0) {
-          setX(0);
-        }
-        break;
+    case Direction.UP:
+      setY(getY() - getVelocity());
+      if (getY() < 0) {
+        setY(0);
+      }
+      break;
+    case Direction.DOWN:
+      setY(getY() + getVelocity());
+      if (getY() + iconHeight > canvasHeight) {
+        setY((int)(canvasHeight - iconHeight));
+      }
+      break;
+    case Direction.LEFT:
+      setX(getX() - getVelocity());
+      if (getX() < 0) {
+        setX(0);
+      }
+      break;
+    case Direction.RIGHT:
+      setX(getX() + getVelocity());
+      if (getX() + iconWidth > canvasWidth) {
+        setX((int)(canvasWidth - iconWidth));
+      }
+      break;
+    case Direction.NONE:
+      // do nothing when user hasn't pressed a direction
+      break;
 	default:
 		break;
-    }
-
+  }
   }
 
   //SPECIFY THE IMAGE TO DISPLAY
@@ -72,12 +78,12 @@ public class Type_D_GameObject extends GameObject implements KeyListener {
 	      case Direction.DOWN:
 	        currentImage = 1;
 	        break;
-	      case Direction.LEFT:
+	      case Direction.RIGHT:
 	        currentImage = 2;
 	        break;
-	      case Direction.RIGHT:
-	        currentImage = 3;
-	        break;
+	      case Direction.LEFT:
+		        currentImage = 3;
+		        break;
 	    }
 	  }
 
@@ -91,6 +97,7 @@ public class Type_D_GameObject extends GameObject implements KeyListener {
   }
 
   public void keyPressed(KeyEvent e) {
+	  if(outline()) {
     if (e.getKeyCode() == KeyEvent.VK_UP) {
       setDirection(Direction.UP);
     }
@@ -98,11 +105,18 @@ public class Type_D_GameObject extends GameObject implements KeyListener {
       setDirection(Direction.DOWN);
     }
     if (e.getKeyCode() == KeyEvent.VK_RIGHT) {
-      setDirection(Direction.LEFT);
-    }
-    if (e.getKeyCode() == KeyEvent.VK_LEFT) {
       setDirection(Direction.RIGHT);
     }
+    if (e.getKeyCode() == KeyEvent.VK_LEFT) {
+      setDirection(Direction.LEFT);
+    }
+	  }
+  }
+
+  @Override
+  public boolean outline() {
+	return isSelected();
+	
   }
 
 }

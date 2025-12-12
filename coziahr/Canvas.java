@@ -80,13 +80,22 @@ task 5: Implement application and create JUnit tests to properly test it. Upload
 	 * Adds GameObjects to the List, which are latter added to the Canvas
 	 */
 	public synchronized void addGameObject(GameObject sprite) {
-		gameObjectList.add(sprite);
+		// ensure default direction captured if not already set
+				sprite.setDefaultDirection(sprite.getDirection());
+				gameObjectList.add(sprite);
+
+				// if this is the first object, select it by default
+				if (gameObjectList.size() == 1) {
+					highlighted = 0;
+					sprite.setSelected(true);
+				}
 	}
 
 	/**
 	 * Draws the GameObject graphic onto the Canvas
 	 */
 	public synchronized void paint(Graphics g) {
+		super.paint(g);
 		for (GameObject s : gameObjectList) {
 			s.draw(this, g);
 		}
@@ -115,17 +124,41 @@ task 5: Implement application and create JUnit tests to properly test it. Upload
 	  }
 
 	  public void keyPressed(KeyEvent e) {
+		  // forward key events to the currently highlighted/selected GameObject
+		  if (gameObjectList.isEmpty()) return;
+		  GameObject current = gameObjectList.get(highlighted);
+		  // The GameObject subclasses implement GameObjectInt which has keyPressed signature.
+		  if (current instanceof GameObjectInt) {
+			  ((GameObjectInt) current).keyPressed(e);
+		  }
 	  }
 
 	  public void keyReleased(KeyEvent e) {
-	    if (e.getKeyCode() == KeyEvent.VK_TAB) {
-	      highlighted = highlighted + 1;
-	      if (highlighted == gameObjectList.size()) {
-	        highlighted = 0;
-	      }
-	    }
-	    GameObject s = gameObjectList.get(highlighted);
-	    s.setVelocity(s.getVelocity()+1);
-	  }
+		    if (e.getKeyCode() == KeyEvent.VK_TAB) {
+		      // change selection: deselect current, select next
+		      if (!gameObjectList.isEmpty()) {
+		    	  GameObject prev = gameObjectList.get(highlighted);
+		    	  prev.setSelected(false);
+		    	  highlighted = highlighted + 1;
+		    	  if (highlighted >= gameObjectList.size()) {
+			        highlighted = 0;
+			      }
+		    	  GameObject next = gameObjectList.get(highlighted);
+		    	  next.setSelected(true);
+		      }
+		    } else {
+		      // forward other keyReleased events to currently selected object if needed
+		      if (!gameObjectList.isEmpty()) {
+		    	  GameObject current = gameObjectList.get(highlighted);
+		    	  if (current instanceof GameObjectInt) {
+		    		  // Many object implementations expect keyReleased to set direction to NONE when key released
+		    		  // but GameObjectInt doesn't declare keyReleased - we still try to call it via type cast to KeyListener.
+		    		  if (current instanceof java.awt.event.KeyListener) {
+		    			  ((java.awt.event.KeyListener) current).keyReleased(e);
+		    		  }
+		    	  }
+		      }
+		    }
+		  }
 
 }
